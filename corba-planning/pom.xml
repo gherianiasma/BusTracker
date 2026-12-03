@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>tn.fss.bustracker</groupId>
+        <artifactId>bustracker-fss</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>corba-planning</artifactId>
+    <name>corba-planning - service CORBA des horaires</name>
+
+    <!--
+        CORBA a été retiré du JDK à partir de Java 11 : on utilise l'implémentation
+        GlassFish CORBA (ORB, POA, Naming Service) et son compilateur idlj.
+    -->
+    <dependencies>
+        <dependency>
+            <groupId>tn.fss.bustracker</groupId>
+            <artifactId>common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.corba</groupId>
+            <artifactId>glassfish-corba-orb</artifactId>
+            <version>${glassfish.corba.version}</version>
+            <exclusions>
+                <!-- gmbal complet plante sur JDK 17 (GMBALTLIB00004) : on garde l'API seule -->
+                <exclusion>
+                    <groupId>org.glassfish.gmbal</groupId>
+                    <artifactId>gmbal</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.gmbal</groupId>
+            <artifactId>gmbal-api-only</artifactId>
+            <version>4.0.3</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.pfl</groupId>
+            <artifactId>pfl-basic-tools</artifactId>
+            <version>4.1.2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.pfl</groupId>
+            <artifactId>pfl-tf-tools</artifactId>
+            <version>4.1.2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.corba</groupId>
+            <artifactId>glassfish-corba-omgapi</artifactId>
+            <version>${glassfish.corba.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- 1. compilation de Planning.idl avec idlj -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <executions>
+                    <execution>
+                        <id>idlj</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>java</goal>
+                        </goals>
+                        <configuration>
+                            <mainClass>com.sun.tools.corba.ee.idl.toJavaPortable.Compile</mainClass>
+                            <includeProjectDependencies>false</includeProjectDependencies>
+                            <includePluginDependencies>true</includePluginDependencies>
+                            <blockSystemExit>true</blockSystemExit>
+                            <arguments>
+                                <argument>-fall</argument>
+                                <argument>-td</argument>
+                                <argument>${project.build.directory}/generated-sources/idl</argument>
+                                <argument>-pkgPrefix</argument>
+                                <argument>planning</argument>
+                                <argument>tn.fss.bustracker.corba</argument>
+                                <argument>${project.basedir}/src/main/idl/Planning.idl</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.glassfish.corba</groupId>
+                        <artifactId>idlj</artifactId>
+                        <version>${glassfish.corba.version}</version>
+                    </dependency>
+                </dependencies>
+            </plugin>
+            <!-- 2. ajout des sources générées à la compilation -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>3.6.0</version>
+                <executions>
+                    <execution>
+                        <id>add-idl-sources</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>${project.build.directory}/generated-sources/idl</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

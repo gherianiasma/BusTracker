@@ -1,0 +1,22 @@
+# Maven
+target/
+
+# IntelliJ
+.idea/
+*.iml
+out/
+
+# Eclipse / VS Code
+.classpath
+.project
+.settings/
+bin/
+.vscode/
+
+# ActiveMQ embarqué / logs
+activemq-data/
+*.log
+
+# Système
+.DS_Store
+Thumbs.db
