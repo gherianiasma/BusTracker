@@ -13,6 +13,7 @@
     <modules>
         <module>common</module>
         <module>bus-simulator</module>
+        <module>position-server</module>
     </modules>
 
     <properties>
