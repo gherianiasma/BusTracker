@@ -16,6 +16,10 @@
         <module>central-server</module>
         <module>client-etudiant</module>
         <module>chauffeur-app</module>
+        <module>bus-simulator</module>
+        <module>position-server</module>
+        <module>ecran-arret</module>
+        <module>chat</module>
         <module>admin-dashboard</module>
     </modules>
 

@@ -1,0 +1,5 @@
+# Les scripts Windows ont besoin de fins de ligne CRLF, les scripts Unix de LF
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.sh    text eol=lf
+mvnw    text eol=lf

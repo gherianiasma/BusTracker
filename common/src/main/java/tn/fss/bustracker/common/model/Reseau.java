@@ -17,6 +17,11 @@ public final class Reseau {
 
     public static final String FSS = "Faculté des Sciences";
 
+    /** Nombre de mètres représentés par une unité de la carte. */
+    public static final double METRES_PAR_UNITE = 10.0;
+    /** Nombre de places dans un bus (pour le taux d'affluence). */
+    public static final int CAPACITE_BUS = 60;
+
     private static final List<Ligne> LIGNES = Collections.unmodifiableList(Arrays.asList(
             new Ligne("L1", "Bab Bhar ↔ Faculté des Sciences", "#E53935", Arrays.asList(
                     new Arret("Bab Bhar", 100, 300),
@@ -65,6 +70,16 @@ public final class Reseau {
             }
         }
         return new ArrayList<>(noms);
+    }
+
+    /** Vitesse en unités de carte par seconde, pour une vitesse en km/h. */
+    public static double unitesParSeconde(double vitesseKmh) {
+        return vitesseKmh / 3.6 / METRES_PAR_UNITE;
+    }
+
+    /** Taux d'occupation d'un bus (0 à 100 %). */
+    public static int tauxOccupation(int passagers) {
+        return Math.min(100, Math.round(passagers * 100f / CAPACITE_BUS));
     }
 
     /** Lignes qui desservent un arrêt. */
