@@ -16,6 +16,7 @@
         <module>central-server</module>
         <module>client-etudiant</module>
         <module>chauffeur-app</module>
+        <module>admin-dashboard</module>
     </modules>
 
     <properties>
