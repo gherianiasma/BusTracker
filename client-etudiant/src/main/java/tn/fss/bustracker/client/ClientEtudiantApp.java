@@ -1,0 +1,51 @@
+package tn.fss.bustracker.client;
+
+import tn.fss.bustracker.client.alertes.AlertePanel;
+import tn.fss.bustracker.client.carte.CarteEnDirectPanel;
+
+import javax.swing.JFrame;
+import javax.swing.JTabbedPane;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+
+/**
+ * Client étudiant : carte en direct (JMS) et alertes « Préviens-moi » (RMI).
+ *
+ * <p>Prérequis : broker ActiveMQ (serveur de positions ou serveur central) pour la carte,
+ * serveur central (RMI) pour les alertes. Hôtes configurables avec -Djms.url=... et -Drmi.host=...</p>
+ */
+public final class ClientEtudiantApp {
+
+    private ClientEtudiantApp() {
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            try {
+                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            } catch (Exception ignored) {
+                // look & feel par défaut
+            }
+            CarteEnDirectPanel carte = new CarteEnDirectPanel();
+            JTabbedPane onglets = new JTabbedPane();
+            onglets.addTab("Carte en direct", carte);
+            onglets.addTab("Mes alertes", new AlertePanel());
+
+            JFrame f = new JFrame("BusTracker FSS - Client étudiant");
+            f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            f.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosing(WindowEvent e) {
+                    carte.close();
+                }
+            });
+            f.setContentPane(onglets);
+            f.setSize(1180, 760);
+            f.setLocationRelativeTo(null);
+            f.setVisible(true);
+            carte.connecter();
+        });
+    }
+}
