@@ -18,6 +18,20 @@
             <groupId>tn.fss.bustracker</groupId>
             <artifactId>common</artifactId>
         </dependency>
+        <!-- broker embarqué (option embedded-broker) et stockage persistant KahaDB -->
+        <dependency>
+            <groupId>org.apache.activemq</groupId>
+            <artifactId>activemq-broker</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.activemq</groupId>
+            <artifactId>activemq-kahadb-store</artifactId>
+            <version>${activemq.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

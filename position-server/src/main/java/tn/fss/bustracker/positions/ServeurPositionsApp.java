@@ -6,11 +6,13 @@ import javax.swing.SwingUtilities;
 import java.net.SocketException;
 
 /**
- * Serveur de positions : reçoit les positions des bus en UDP.
+ * Serveur de positions : reçoit les positions des bus en UDP et les publie sur les
+ * topics JMS (topic.bus.L1, L2, L3).
  *
  * <pre>
- *   java -jar position-server.jar [--console]
+ *   java -jar position-server.jar [--embedded-broker] [--console]
  * </pre>
+ * Le broker est cherché à l'adresse de Ports.brokerUrl() (modifiable avec -Djms.url=...).
  */
 public final class ServeurPositionsApp {
 
@@ -19,14 +21,29 @@ public final class ServeurPositionsApp {
 
     public static void main(String[] args) {
         boolean console = false;
+        boolean brokerEmbarque = false;
         for (String a : args) {
             if ("--console".equals(a)) {
                 console = true;
+            } else if ("--embedded-broker".equals(a)) {
+                brokerEmbarque = true;
             }
         }
 
+        if (brokerEmbarque) {
+            try {
+                BrokerEmbarque.demarrer();
+            } catch (Exception e) {
+                Journal.erreur("démarrage du broker embarqué", e);
+            }
+        }
+
+        PublicateurJms publicateur = new PublicateurJms();
+        publicateur.connecter(); // en cas d'échec, une reconnexion sera retentée plus tard
+
         RegistrePositions registre = new RegistrePositions();
         ReceptionUdp reception = new ReceptionUdp(Ports.UDP_POSITIONS, registre);
+        reception.ajouterSuite(publicateur::publierPosition);
         try {
             reception.ouvrir();
         } catch (SocketException e) {
@@ -35,12 +52,18 @@ public final class ServeurPositionsApp {
             return;
         }
         reception.start();
-        Runtime.getRuntime().addShutdownHook(new Thread(reception::arreter, "arret-serveur"));
+
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            reception.arreter();
+            publicateur.close();
+            BrokerEmbarque.arreter();
+        }, "arret-serveur"));
 
         if (!console) {
             SwingUtilities.invokeLater(() -> new ServeurFrame(registre,
-                    () -> reception.getRecus() + " datagrammes reçus, "
-                            + reception.getInvalides() + " invalides").setVisible(true));
+                    () -> reception.getRecus() + " datagrammes reçus   |   "
+                            + publicateur.getPubliees() + " messages JMS publiés"
+                            + (publicateur.estConnecte() ? "" : "   |   BROKER INJOIGNABLE")).setVisible(true));
         }
     }
 }
