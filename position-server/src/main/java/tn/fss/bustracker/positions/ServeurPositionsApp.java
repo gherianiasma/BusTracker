@@ -62,7 +62,11 @@ public final class ServeurPositionsApp {
             Journal.erreur("port de découverte indisponible", e);
         }
 
+        SurveillanceBus surveillance = new SurveillanceBus(registre, publicateur::publierPerturbation);
+        surveillance.demarrer();
+
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            surveillance.close();
             decouverte.arreter();
             reception.arreter();
             publicateur.close();
