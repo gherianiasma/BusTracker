@@ -12,6 +12,7 @@
 
     <modules>
         <module>common</module>
+        <module>bus-simulator</module>
     </modules>
 
     <properties>
