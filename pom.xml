@@ -19,6 +19,7 @@
         <module>bus-simulator</module>
         <module>position-server</module>
         <module>ecran-arret</module>
+        <module>chat</module>
     </modules>
 
     <properties>
