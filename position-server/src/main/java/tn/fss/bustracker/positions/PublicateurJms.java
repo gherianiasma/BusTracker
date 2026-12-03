@@ -10,11 +10,11 @@ import tn.fss.bustracker.common.model.Position;
 import javax.jms.Connection;
 import javax.jms.DeliveryMode;
 import javax.jms.JMSException;
-import javax.jms.MapMessage;
 import javax.jms.Message;
 import javax.jms.MessageProducer;
 import javax.jms.ObjectMessage;
 import javax.jms.Session;
+import javax.jms.TextMessage;
 import javax.jms.Topic;
 import java.util.HashMap;
 import java.util.Map;
@@ -26,8 +26,11 @@ import java.util.concurrent.atomic.AtomicLong;
  * <ul>
  *   <li>Positions : ObjectMessage NON_PERSISTENT avec une durée de vie (setTimeToLive) :
  *       une position périmée est supprimée par le broker au lieu d'être livrée.</li>
- *   <li>Perturbations : MapMessage, priorité plus haute que les positions.</li>
+ *   <li>Perturbations : TextMessage + propriété « ligne », priorité plus haute que les positions.</li>
  * </ul>
+ *
+ * <p>La connexion n'utilise pas le transport failover : si le broker tombe, un envoi
+ * bloquerait le thread de réception UDP. On gère donc la reconnexion nous-mêmes.</p>
  *
  * <p>Une session JMS ne doit être utilisée que par un thread à la fois : les méthodes
  * de publication sont synchronisées (thread UDP + thread de surveillance).</p>
@@ -40,6 +43,8 @@ public class PublicateurJms implements AutoCloseable {
     private static final long DELAI_RECONNEXION_MS = 5000;
     private static final int PRIORITE_POSITION = 4;
     private static final int PRIORITE_PERTURBATION = 7;
+    /** une perturbation n'a plus d'intérêt après 10 minutes */
+    private static final long TTL_PERTURBATION_MS = 10 * 60 * 1000L;
 
     private final Map<String, Topic> topics = new HashMap<>();
     private final AtomicLong publiees = new AtomicLong();
@@ -98,9 +103,11 @@ public class PublicateurJms implements AutoCloseable {
             return;
         }
         try {
-            MapMessage m = session.createMapMessage();
+            // même format que le serveur central : texte + propriété « ligne »
+            TextMessage m = session.createTextMessage();
             pb.ecrireDans(m);
-            envoyer(JmsNames.TOPIC_PERTURBATIONS, m, DeliveryMode.NON_PERSISTENT, PRIORITE_PERTURBATION, 0);
+            envoyer(JmsNames.TOPIC_PERTURBATIONS, m, DeliveryMode.NON_PERSISTENT, PRIORITE_PERTURBATION,
+                    TTL_PERTURBATION_MS);
             Journal.info("Perturbation publiée : " + pb);
         } catch (JMSException e) {
             echec("publication d'une perturbation", e);

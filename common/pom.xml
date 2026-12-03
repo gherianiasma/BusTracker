@@ -14,10 +14,13 @@
     <name>common - classes partagées</name>
 
     <dependencies>
-        <!-- API JMS + client ActiveMQ (FabriqueJms, AbonnementTopicsBus, Perturbation) -->
         <dependency>
             <groupId>org.apache.activemq</groupId>
             <artifactId>activemq-client</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
         </dependency>
         <dependency>
             <groupId>junit</groupId>

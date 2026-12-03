@@ -4,7 +4,7 @@ import java.io.Serializable;
 import java.util.Objects;
 
 /**
- * Arrêt de bus, repéré par ses coordonnées sur la carte (unités de la carte).
+ * Arrêt de bus, avec ses coordonnées sur la carte (1 unité = 10 mètres).
  */
 public class Arret implements Serializable {
 
@@ -24,20 +24,20 @@ public class Arret implements Serializable {
     public double getX() { return x; }
     public double getY() { return y; }
 
+    public double distance(double px, double py) {
+        return Math.hypot(px - x, py - y);
+    }
+
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Arret)) return false;
-        return nom.equals(((Arret) o).nom);
+        return o instanceof Arret && ((Arret) o).nom.equalsIgnoreCase(nom);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(nom);
+        return Objects.hash(nom.toLowerCase());
     }
 
     @Override
-    public String toString() {
-        return nom;
-    }
+    public String toString() { return nom; }
 }

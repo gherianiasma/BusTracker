@@ -26,7 +26,7 @@ public class Simulateur {
 
     /** Crée nbParLigne bus sur chaque ligne, répartis le long du parcours. */
     public void demarrerFlotte(int nbParLigne) {
-        for (Ligne l : Reseau.lignes()) {
+        for (Ligne l : Reseau.getLignes()) {
             for (int i = 0; i < nbParLigne; i++) {
                 ajouterBus(l, l.getLongueur() * i / nbParLigne);
             }

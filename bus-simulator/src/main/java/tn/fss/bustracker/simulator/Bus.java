@@ -15,7 +15,7 @@ import java.util.Random;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Un bus simulé : il suit sa ligne arrêt après arrêt et envoie sa position en UDP
+ * Un bus simulé : il suit sa ligne arrêt après arrêt, du premier au dernier (terminus), puis repart du début, et envoie sa position en UDP
  * toutes les {@link TempsReel#INTERVALLE_POSITION_MS} ms.
  *
  * <p>Chaque bus est exécuté par son propre thread. Son état est lu par l'interface
@@ -65,8 +65,9 @@ public class Bus implements Runnable {
         this.ligne = ligne;
         this.serveur = serveur;
         this.random = new Random(graine);
-        this.s = ligne.normaliser(abscisseDepart);
-        this.prochainArret = (ligne.segment(s) + 1) % ligne.getArrets().size();
+        // la ligne est parcourue du premier au dernier arrêt : 0 <= s < longueur
+        this.s = Math.max(0, Math.min(ligne.getLongueur() - 1e-6, abscisseDepart));
+        this.prochainArret = ligne.segment(s) + 1;
         this.vitesse = VITESSE_MIN + random.nextDouble() * (VITESSE_MAX - VITESSE_MIN);
         this.passagers = 5 + random.nextInt(25);
     }
@@ -107,10 +108,16 @@ public class Bus implements Runnable {
         }
         vitesse = Math.max(VITESSE_MIN, Math.min(VITESSE_MAX, vitesse + (random.nextDouble() - 0.5) * 8));
 
+        if (prochainArret == 0) {
+            // après l'arrêt au terminus, le bus repart du premier arrêt de la ligne
+            s = 0;
+            arriverALArret();
+            return;
+        }
         double pas = Reseau.unitesParSeconde(vitesse) * dt;
-        double cible = prochainArret == 0 ? ligne.getLongueur() : ligne.abscisseArret(prochainArret);
+        double cible = ligne.abscisseArret(prochainArret);
         if (cible - s <= pas) {
-            s = ligne.normaliser(cible);
+            s = cible;
             arriverALArret();
         } else {
             s += pas;
@@ -119,9 +126,11 @@ public class Bus implements Runnable {
 
     /** Le bus s'arrête : des passagers descendent et montent. */
     private void arriverALArret() {
-        boolean terminusFss = prochainArret == 0;
-        int descentes = passagers == 0 ? 0 : random.nextInt(passagers / 2 + 1);
-        int montees = random.nextInt(terminusFss ? 30 : 15);
+        boolean depart = prochainArret == 0;
+        boolean terminus = prochainArret == ligne.getArrets().size() - 1;
+        // au terminus tout le monde descend ; au départ, beaucoup de montées
+        int descentes = terminus ? passagers : passagers == 0 ? 0 : random.nextInt(passagers / 2 + 1);
+        int montees = terminus ? 0 : random.nextInt(depart ? 30 : 15);
         passagers = Math.min(Reseau.CAPACITE_BUS, Math.max(0, passagers - descentes + montees));
         ticksRestantsALArret = TICKS_A_L_ARRET;
         vitesse = 0;

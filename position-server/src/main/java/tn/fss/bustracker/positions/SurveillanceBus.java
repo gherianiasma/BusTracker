@@ -94,10 +94,8 @@ public class SurveillanceBus implements AutoCloseable {
     }
 
     private static String arretLePlusProche(Position p) {
-        Ligne l;
-        try {
-            l = Reseau.ligne(p.getLigne());
-        } catch (IllegalArgumentException e) {
+        Ligne l = Reseau.getLigne(p.getLigne());
+        if (l == null) {
             return "lieu inconnu";
         }
         Arret proche = null;

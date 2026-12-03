@@ -45,7 +45,7 @@ public class SimulateurFrame extends JFrame {
         JButton btnCouper = new JButton("Couper l'émission / Rétablir");
         btnCouper.addActionListener(e -> basculer(Bus.Etat.COUPE));
 
-        JComboBox<Ligne> cbLigne = new JComboBox<>(Reseau.lignes().toArray(new Ligne[0]));
+        JComboBox<Ligne> cbLigne = new JComboBox<>(Reseau.getLignes().toArray(new Ligne[0]));
         JButton btnAjouter = new JButton("Ajouter un bus");
         btnAjouter.addActionListener(e -> {
             Ligne l = (Ligne) cbLigne.getSelectedItem();

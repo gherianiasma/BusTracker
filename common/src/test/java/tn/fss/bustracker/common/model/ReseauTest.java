@@ -4,6 +4,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class ReseauTest {
@@ -11,37 +12,40 @@ public class ReseauTest {
     private static final double EPS = 1e-6;
 
     @Test
-    public void troisLignesPassentParLaFss() {
-        assertEquals(3, Reseau.lignes().size());
-        assertEquals(3, Reseau.lignesDesservant(Reseau.FSS.getNom()).size());
-        assertEquals(2, Reseau.lignesDesservant(Reseau.ENIS.getNom()).size());
+    public void correspondancesDuReseau() {
+        assertEquals(3, Reseau.getLignes().size());
+        assertEquals(2, Reseau.lignesDesservant(Reseau.FSS).size());
+        assertEquals(2, Reseau.lignesDesservant("Cité El Habib").size());
+        assertEquals(2, Reseau.lignesDesservant("Rond-point Picville").size());
+        assertNull(Reseau.getLigne("L9"));
     }
 
     @Test
     public void pointEtAbscisseSontReciproques() {
-        Ligne l1 = Reseau.ligne("L1");
-        for (double s = 0; s < l1.getLongueur(); s += 37.5) {
-            double[] p = l1.point(s);
-            assertEquals(s, l1.abscisse(p[0], p[1]), 1e-3);
+        for (Ligne l : Reseau.getLignes()) {
+            for (double s = 0; s < l.getLongueur(); s += 17.5) {
+                double[] p = l.point(s);
+                assertEquals(l.getCode() + " s=" + s, s, l.abscisse(p[0], p[1]), 1e-3);
+            }
         }
     }
 
     @Test
-    public void laLigneEstCirculaire() {
-        Ligne l2 = Reseau.ligne("L2");
-        double[] debut = l2.point(0);
-        double[] tour = l2.point(l2.getLongueur());
-        assertEquals(debut[0], tour[0], EPS);
-        assertEquals(debut[1], tour[1], EPS);
-        assertEquals(10, l2.distanceDevant(l2.getLongueur() - 5, 5), EPS);
+    public void lesExtremitesSontLesTerminus() {
+        Ligne l1 = Reseau.getLigne("L1");
+        assertEquals(0, l1.abscisseArret(0), EPS);
+        double[] fin = l1.point(l1.getLongueur() + 100); // borné au terminus
+        assertEquals(560, fin[0], EPS);
+        assertEquals(360, fin[1], EPS);
+        assertEquals(l1.getLongueur(), l1.abscisseArret(l1.getArrets().size() - 1), EPS);
     }
 
     @Test
-    public void lePremierArretEstALAbscisseZero() {
-        Ligne l3 = Reseau.ligne("L3");
-        assertEquals(0, l3.abscisseArret(0), EPS);
-        assertTrue(l3.dessert("ENIS"));
-        assertFalse(l3.dessert("Gare de Sfax"));
+    public void arretsDesservis() {
+        Ligne l3 = Reseau.getLigne("L3");
+        assertTrue(l3.dessert("Cité El Habib"));
+        assertFalse(l3.dessert(Reseau.FSS));
+        assertEquals(1, l3.indexOf("cité el habib"));
     }
 
     @Test
