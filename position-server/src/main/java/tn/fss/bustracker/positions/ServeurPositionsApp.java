@@ -53,7 +53,17 @@ public final class ServeurPositionsApp {
         }
         reception.start();
 
+        ReponseDecouverte decouverte = new ReponseDecouverte();
+        try {
+            decouverte.ouvrir();
+            decouverte.start();
+        } catch (SocketException e) {
+            // pas bloquant : les bus peuvent toujours recevoir l'adresse en argument
+            Journal.erreur("port de découverte indisponible", e);
+        }
+
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            decouverte.arreter();
             reception.arreter();
             publicateur.close();
             BrokerEmbarque.arreter();
