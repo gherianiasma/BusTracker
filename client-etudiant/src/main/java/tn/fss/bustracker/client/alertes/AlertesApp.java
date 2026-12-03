@@ -1,6 +1,7 @@
 package tn.fss.bustracker.client.alertes;
 
 import tn.fss.bustracker.client.planning.PlanningPanel;
+import tn.fss.bustracker.client.signalement.SignalementPanel;
 
 import javax.swing.JFrame;
 import javax.swing.JTabbedPane;
@@ -27,6 +28,7 @@ public final class AlertesApp {
             JTabbedPane onglets = new JTabbedPane();
             onglets.addTab("Préviens-moi", new AlertePanel());
             onglets.addTab("Mon cours", new PlanningPanel());
+            onglets.addTab("Signaler un problème", new SignalementPanel());
 
             JFrame f = new JFrame("BusTracker FSS - Espace étudiant");
             f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
