@@ -13,6 +13,7 @@
     <modules>
         <module>common</module>
         <module>corba-planning</module>
+        <module>central-server</module>
     </modules>
 
     <properties>
