@@ -1,0 +1,25 @@
+# Maven
+target/
+dependency-reduced-pom.xml
+
+# IntelliJ IDEA
+.idea/
+*.iml
+out/
+
+# Eclipse / VS Code
+.classpath
+.project
+.settings/
+bin/
+.vscode/
+
+# Données du broker ActiveMQ embarqué
+activemq-data/
+data/
+
+# Divers
+*.log
+*.class
+.DS_Store
+Thumbs.db
