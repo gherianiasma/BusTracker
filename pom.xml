@@ -18,6 +18,7 @@
         <module>chauffeur-app</module>
         <module>bus-simulator</module>
         <module>position-server</module>
+        <module>ecran-arret</module>
     </modules>
 
     <properties>
