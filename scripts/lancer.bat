@@ -27,6 +27,7 @@ if /i "%COMPOSANT%"=="etudiant"     set "MOD=client-etudiant" & set "MAIN=tn.fss
 if /i "%COMPOSANT%"=="ecran"        set "MOD=ecran-arret"     & set "MAIN=tn.fss.bustracker.ecran.EcranArretApp"
 if /i "%COMPOSANT%"=="chauffeur"    set "MOD=chauffeur-app"   & set "MAIN=tn.fss.bustracker.chauffeur.ChauffeurApp"
 if /i "%COMPOSANT%"=="chat"         set "MOD=chat"            & set "MAIN=tn.fss.bustracker.chat.ChatApp"
+if /i "%COMPOSANT%"=="admin"        set "MOD=admin-dashboard" & set "MAIN=tn.fss.bustracker.admin.AdminDashboard"
 if not defined MOD goto aide
 if not exist "%MOD%\target\dependency" (
     echo Projet non compilé : lancez d'abord scripts\build.bat
@@ -50,4 +51,5 @@ echo   etudiant       client étudiant : carte en direct + alertes
 echo   ecran          écran d'un arrêt  ["Nom de l'arrêt"] [--plein-ecran]
 echo   chauffeur      application chauffeur (incidents)
 echo   chat           client de chat  [hote]
+echo   admin          tableau de bord de supervision
 exit /b 1

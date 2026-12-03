@@ -1,12 +1,18 @@
 package tn.fss.bustracker.client.alertes;
 
+import tn.fss.bustracker.client.planning.PlanningPanel;
+import tn.fss.bustracker.client.planning.TrajetPanel;
+import tn.fss.bustracker.client.signalement.SignalementPanel;
+
 import javax.swing.JFrame;
+import javax.swing.JTabbedPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
 /**
- * Lance le panneau d'alertes seul (en attendant son intégration dans le client complet).
- * Prérequis : serveur central lancé.
+ * Lance les panneaux « services » du client étudiant (alertes, planning)
+ * en attendant leur intégration dans le client complet avec la carte.
+ * Prérequis : serveur central lancé (et serveur planning CORBA pour l'onglet Mon cours).
  */
 public final class AlertesApp {
 
@@ -20,10 +26,16 @@ public final class AlertesApp {
             } catch (Exception ignored) {
                 // look & feel par défaut
             }
-            JFrame f = new JFrame("BusTracker FSS - Mes alertes");
+            JTabbedPane onglets = new JTabbedPane();
+            onglets.addTab("Préviens-moi", new AlertePanel());
+            onglets.addTab("Mon cours", new PlanningPanel());
+            onglets.addTab("Itinéraire", new TrajetPanel());
+            onglets.addTab("Signaler un problème", new SignalementPanel());
+
+            JFrame f = new JFrame("BusTracker FSS - Espace étudiant");
             f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            f.setContentPane(new AlertePanel());
-            f.setSize(780, 520);
+            f.setContentPane(onglets);
+            f.setSize(860, 560);
             f.setLocationRelativeTo(null);
             f.setVisible(true);
         });

@@ -18,6 +18,7 @@ case "$composant" in
   ecran)        mod=ecran-arret;     main="tn.fss.bustracker.ecran.EcranArretApp" ;;
   chauffeur)    mod=chauffeur-app;   main="tn.fss.bustracker.chauffeur.ChauffeurApp" ;;
   chat)         mod=chat;            main="tn.fss.bustracker.chat.ChatApp" ;;
+  admin)        mod=admin-dashboard; main="tn.fss.bustracker.admin.AdminDashboard" ;;
   *)
     cat <<'AIDE'
 Usage : scripts/lancer.sh <composant> [options]
@@ -33,6 +34,7 @@ Usage : scripts/lancer.sh <composant> [options]
   ecran          écran d'un arrêt  ["Nom de l'arrêt"] [--plein-ecran]
   chauffeur      application chauffeur (incidents)
   chat           client de chat  [hote]
+  admin          tableau de bord de supervision
 AIDE
     exit 1 ;;
 esac

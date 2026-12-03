@@ -29,5 +29,6 @@ start "etudiant" cmd /k lancer.bat etudiant
 start "ecran" cmd /k lancer.bat ecran "Faculté des Sciences"
 start "chauffeur" cmd /k lancer.bat chauffeur
 start "chat" cmd /k lancer.bat chat
+start "admin" cmd /k lancer.bat admin
 
 echo Tous les composants sont lancés. Fermez les fenêtres pour les arrêter.

@@ -4,6 +4,7 @@ import tn.fss.bustracker.central.jms.DiffuseurJms;
 import tn.fss.bustracker.central.jms.IncidentProcessor;
 import tn.fss.bustracker.central.jms.PerturbationRelay;
 import tn.fss.bustracker.central.jms.PositionSubscriber;
+import tn.fss.bustracker.central.jms.SignalementProcessor;
 import tn.fss.bustracker.common.config.Ports;
 import tn.fss.bustracker.common.jms.JmsConnection;
 
@@ -61,6 +62,7 @@ public class ServeurCentral {
             DiffuseurJms diffuseur = new DiffuseurJms(jms);
             new IncidentProcessor(jms, diffuseur, service.getSuivi()).demarrer();
             new PerturbationRelay(service.getAlertes()).demarrer(jms);
+            new SignalementProcessor(diffuseur, service.getSuivi()).demarrer(jms);
 
             ScheduledExecutorService stats = Executors.newSingleThreadScheduledExecutor(r -> {
                 Thread t = new Thread(r, "publication-stats");

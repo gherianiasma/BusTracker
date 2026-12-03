@@ -18,6 +18,12 @@
             <groupId>tn.fss.bustracker</groupId>
             <artifactId>common</artifactId>
         </dependency>
+        <!-- stubs CORBA générés depuis Planning.idl + initialisation de l'ORB -->
+        <dependency>
+            <groupId>tn.fss.bustracker</groupId>
+            <artifactId>corba-planning</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <!-- broker ActiveMQ embarqué + persistance KahaDB -->
         <dependency>
             <groupId>org.apache.activemq</groupId>

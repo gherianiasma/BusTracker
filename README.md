@@ -58,7 +58,8 @@ en cours : **Sockets UDP et TCP, JMS (ActiveMQ), RMI, JNDI et CORBA**.
 | `position-server` | Réception UDP, publication JMS, broker ActiveMQ embarqué (KahaDB), réponse aux découvertes, **heartbeat** : bus hors ligne (30 s) ou immobile (20 s). |
 | `central-server` | Serveur central : RMI publié par JNDI, calcul des temps d'arrivée, alertes par callback, traitement des incidents, statistiques. |
 | `corba-planning` | Serveur CORBA des horaires théoriques et service de noms. |
-| `client-etudiant` | Client Swing : **carte en direct** (JMS) et **alertes** (RMI). |
+| `client-etudiant` | Client Swing : **carte en direct** (JMS), **alertes** « Préviens-moi » (RMI), horaires du cours, itinéraire, signalements. |
+| `admin-dashboard` | Tableau de bord de supervision (statistiques sur `topic.admin`, annonces). |
 | `ecran-arret` | Écran d'affichage d'un arrêt : passages par RMI, estimation locale par JMS si le serveur central est injoignable, bandeau des perturbations. |
 | `chauffeur-app` | Application chauffeur : signalement d'incidents sur `queue.incidents`. |
 | `chat` | Messagerie instantanée TCP (serveur multi-thread + client Swing) avec relais des perturbations JMS. |
@@ -125,6 +126,7 @@ scripts/lancer.sh  <composant> [options]       # Linux / macOS
 | — | `ecran` | `tn.fss.bustracker.ecran.EcranArretApp` | `"Nom de l'arrêt"` (défaut : Faculté des Sciences), `--plein-ecran` |
 | — | `chauffeur` | `tn.fss.bustracker.chauffeur.ChauffeurApp` | |
 | — | `chat` | `tn.fss.bustracker.chat.ChatApp` | `[hote]` |
+| — | `admin` | `tn.fss.bustracker.admin.AdminDashboard` | |
 
 ### Sur plusieurs machines
 
@@ -205,6 +207,8 @@ Une commande par ligne, en UTF-8 :
 - **Étudiant B** :
   - serveur central (RMI, JNDI, calcul des temps d'arrivée, alertes par callback, incidents) ;
   - service CORBA de planning ;
-  - application chauffeur et alertes du client étudiant.
+  - application chauffeur ;
+  - onglets alertes, cours, itinéraire et signalements du client étudiant ;
+  - tableau de bord d'administration.
 
 Chaque fonctionnalité est développée sur une branche `feature/...`, puis intégrée dans `develop`.
