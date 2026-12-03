@@ -15,6 +15,7 @@
         <module>corba-planning</module>
         <module>central-server</module>
         <module>client-etudiant</module>
+        <module>chauffeur-app</module>
     </modules>
 
     <properties>
