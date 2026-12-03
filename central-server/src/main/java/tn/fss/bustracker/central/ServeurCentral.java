@@ -1,5 +1,6 @@
 package tn.fss.bustracker.central;
 
+import tn.fss.bustracker.central.jms.PositionSubscriber;
 import tn.fss.bustracker.common.config.Ports;
 
 import javax.naming.Context;
@@ -16,7 +17,8 @@ import java.util.List;
  * 1. crée le registre RMI (port 1099)
  * 2. publie BusService dans l'annuaire via JNDI (rmi://host:1099/BusService)
  *
- * Options : --demo  génère de fausses positions (sans simulateur UDP)
+ * Par défaut, les positions arrivent par JMS (topic.bus.Lx).
+ * Options : --demo  génère de fausses positions (sans simulateur UDP ni broker)
  */
 public class ServeurCentral {
 
@@ -27,6 +29,9 @@ public class ServeurCentral {
         PositionStore store = new PositionStore();
         if (demo) {
             new FakePositionGenerator(store).demarrer();
+        } else {
+            // positions réelles : publiées par le serveur de positions sur topic.bus.Lx
+            new PositionSubscriber(store).demarrer();
         }
 
         BusServiceImpl service = new BusServiceImpl(store);
