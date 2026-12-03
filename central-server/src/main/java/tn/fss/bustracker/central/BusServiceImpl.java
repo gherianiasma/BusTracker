@@ -48,12 +48,14 @@ public class BusServiceImpl extends UnicastRemoteObject implements BusService {
     @Override
     public List<Passage> prochainsPassages(String ligne, String arret) throws RemoteException {
         Ligne l = verifierLigneArret(ligne, arret);
-        // Phase 1 : données fictives (remplacées par le calcul d'ETA)
         List<Passage> res = new ArrayList<>();
         int rang = l.indexOf(arret);
         for (Position p : store.actives(ligne)) {
-            int minutes = Math.floorMod(p.getIdBus().hashCode() + rang * 3, 15) + 1;
-            res.add(new Passage(l.getCode(), p.getIdBus(), arret, minutes, occupation(p)));
+            int minutes = EtaCalculator.minutesAvantArrivee(l, p, rang);
+            if (minutes >= 0) {
+                res.add(new Passage(l.getCode(), p.getIdBus(), l.getArrets().get(rang).getNom(),
+                        minutes, occupation(p)));
+            }
         }
         Collections.sort(res);
         return res;
