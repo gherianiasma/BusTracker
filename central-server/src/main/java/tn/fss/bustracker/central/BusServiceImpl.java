@@ -25,6 +25,7 @@ public class BusServiceImpl extends UnicastRemoteObject implements BusService {
 
     private final transient PositionStore store;
     private final transient AlerteManager alertes;
+    private final transient SuiviIncidents suivi = new SuiviIncidents();
 
     public BusServiceImpl(PositionStore store) throws RemoteException {
         super();
@@ -35,6 +36,10 @@ public class BusServiceImpl extends UnicastRemoteObject implements BusService {
 
     public AlerteManager getAlertes() {
         return alertes;
+    }
+
+    public SuiviIncidents getSuivi() {
+        return suivi;
     }
 
     @Override
@@ -125,6 +130,8 @@ public class BusServiceImpl extends UnicastRemoteObject implements BusService {
         s.setBusHorsLigne(horsLigne);
         s.setPassagersTotal(passagers);
         s.setAlertesActives(alertes.nombreActives());
+        s.getIncidentsParType().putAll(suivi.parType());
+        s.setSignalements(suivi.signalements());
         return s;
     }
 
