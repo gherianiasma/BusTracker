@@ -45,6 +45,14 @@ public class SurveillanceBusTest {
     }
 
     @Test
+    public void busMuetNEstPasSignaleImmobileAvantHorsLigne() {
+        long t0 = 1_000_000;
+        SuiviBus s = SuiviBus.premier(pos(0, 0), t0);
+        assertEquals(SuiviBus.Statut.NORMAL,
+                SurveillanceBus.statutAttendu(s, t0 + TempsReel.DELAI_IMMOBILE_MS + 5000));
+    }
+
+    @Test
     public void uneSeulePerturbationParChangementDEtat() {
         RegistrePositions registre = new RegistrePositions();
         List<Perturbation> publiees = new ArrayList<>();

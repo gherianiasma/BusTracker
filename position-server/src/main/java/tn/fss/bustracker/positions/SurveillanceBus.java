@@ -16,7 +16,7 @@ import java.util.function.Consumer;
  * Surveillance périodique des bus (heartbeat) :
  * <ul>
  *   <li>plus aucun datagramme depuis 30 s : bus HORS LIGNE ;</li>
- *   <li>position inchangée depuis 20 s : bus IMMOBILE ;</li>
+ *   <li>positions reçues mais inchangées depuis 20 s : bus IMMOBILE ;</li>
  *   <li>retour à la normale : SERVICE RÉTABLI.</li>
  * </ul>
  * Chaque changement d'état est publié une seule fois sur topic.perturbations.
@@ -64,7 +64,9 @@ public class SurveillanceBus implements AutoCloseable {
         if (maintenant - s.getDerniereReception() > TempsReel.DELAI_HORS_LIGNE_MS) {
             return SuiviBus.Statut.HORS_LIGNE;
         }
-        if (maintenant - s.getDernierMouvement() > TempsReel.DELAI_IMMOBILE_MS) {
+        // immobile = on continue de recevoir ses positions, mais elles ne changent plus
+        // (un bus muet n'est pas « immobile » : il sera signalé hors ligne)
+        if (s.getDerniereReception() - s.getDernierMouvement() > TempsReel.DELAI_IMMOBILE_MS) {
             return SuiviBus.Statut.IMMOBILE;
         }
         return SuiviBus.Statut.NORMAL;
