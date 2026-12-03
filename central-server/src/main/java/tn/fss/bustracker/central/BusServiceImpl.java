@@ -24,10 +24,17 @@ public class BusServiceImpl extends UnicastRemoteObject implements BusService {
     private static final long serialVersionUID = 1L;
 
     private final transient PositionStore store;
+    private final transient AlerteManager alertes;
 
     public BusServiceImpl(PositionStore store) throws RemoteException {
         super();
         this.store = store;
+        this.alertes = new AlerteManager(this::prochainsPassages);
+        this.alertes.demarrer();
+    }
+
+    public AlerteManager getAlertes() {
+        return alertes;
     }
 
     @Override
@@ -69,12 +76,19 @@ public class BusServiceImpl extends UnicastRemoteObject implements BusService {
     @Override
     public long enregistrerAlerte(String ligne, String arret, int minutesAvant, AlerteCallback callback)
             throws RemoteException {
-        throw new RemoteException("Alertes pas encore disponibles");
+        verifierLigneArret(ligne, arret);
+        if (callback == null) {
+            throw new RemoteException("Callback obligatoire");
+        }
+        if (minutesAvant < 1 || minutesAvant > 60) {
+            throw new RemoteException("Le délai doit être compris entre 1 et 60 minutes");
+        }
+        return alertes.enregistrer(ligne, arret, minutesAvant, callback);
     }
 
     @Override
     public boolean annulerAlerte(long idAlerte) {
-        return false;
+        return alertes.annuler(idAlerte);
     }
 
     @Override
@@ -110,6 +124,7 @@ public class BusServiceImpl extends UnicastRemoteObject implements BusService {
         s.setBusActifs(actifs);
         s.setBusHorsLigne(horsLigne);
         s.setPassagersTotal(passagers);
+        s.setAlertesActives(alertes.nombreActives());
         return s;
     }
 
