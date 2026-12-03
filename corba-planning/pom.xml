@@ -19,9 +19,35 @@
     -->
     <dependencies>
         <dependency>
+            <groupId>tn.fss.bustracker</groupId>
+            <artifactId>common</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.glassfish.corba</groupId>
             <artifactId>glassfish-corba-orb</artifactId>
             <version>${glassfish.corba.version}</version>
+            <exclusions>
+                <!-- gmbal complet plante sur JDK 17 (GMBALTLIB00004) : on garde l'API seule -->
+                <exclusion>
+                    <groupId>org.glassfish.gmbal</groupId>
+                    <artifactId>gmbal</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.gmbal</groupId>
+            <artifactId>gmbal-api-only</artifactId>
+            <version>4.0.3</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.pfl</groupId>
+            <artifactId>pfl-basic-tools</artifactId>
+            <version>4.1.2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.pfl</groupId>
+            <artifactId>pfl-tf-tools</artifactId>
+            <version>4.1.2</version>
         </dependency>
         <dependency>
             <groupId>org.glassfish.corba</groupId>
