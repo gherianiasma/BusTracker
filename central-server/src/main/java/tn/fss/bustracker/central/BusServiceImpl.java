@@ -164,7 +164,29 @@ public class BusServiceImpl extends UnicastRemoteObject implements BusService {
 
     @Override
     public Trajet chercherTrajet(String depart, String arrivee) throws RemoteException {
-        throw new RemoteException("Planificateur de trajet pas encore disponible");
+        if (Reseau.lignesDesservant(depart).isEmpty() || Reseau.lignesDesservant(arrivee).isEmpty()) {
+            throw new RemoteException("Arrêt inconnu : " + (Reseau.lignesDesservant(depart).isEmpty() ? depart : arrivee));
+        }
+        if (depart.equalsIgnoreCase(arrivee)) {
+            throw new RemoteException("Le départ et l'arrivée sont identiques");
+        }
+        Trajet t = PlanificateurTrajet.chercher(depart, arrivee);
+        if (t == null) {
+            throw new RemoteException("Aucun trajet de " + depart + " vers " + arrivee
+                    + " avec au plus une correspondance");
+        }
+        // temps réel : quand passe le prochain bus de la première ligne ?
+        String premiereLigne = t.getLignes().get(0);
+        List<Passage> prochains = prochainsPassages(premiereLigne, t.getDepart());
+        if (prochains.isEmpty()) {
+            return t;
+        }
+        List<String> etapes = new ArrayList<>();
+        etapes.add("Prochain " + premiereLigne + " à « " + t.getDepart() + " » : " + prochains.get(0).getMinutes()
+                + " min (" + prochains.get(0).getIdBus() + ")");
+        etapes.addAll(t.getEtapes());
+        return new Trajet(t.getDepart(), t.getArrivee(), etapes, t.getLignes(),
+                t.getDureeMinutes() + prochains.get(0).getMinutes(), t.getCorrespondances());
     }
 
     @Override
