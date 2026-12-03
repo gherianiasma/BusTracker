@@ -1,0 +1,36 @@
+// Contrat CORBA du service de planning (horaires théoriques des lignes).
+// Compilé par idlj : génère stubs (client), skeleton POA (serveur), Helper et Holder.
+
+module planning {
+
+    struct Horaire {
+        string ligne;
+        string arret;
+        string heure;     // format HH:mm
+    };
+
+    typedef sequence<Horaire> ListeHoraires;
+
+    exception HoraireInconnu {
+        string raison;
+    };
+
+    interface ServicePlanning {
+
+        // Tous les horaires d'une ligne à un arrêt, triés
+        ListeHoraires horairesArret(in string ligne, in string arret);
+
+        // Premier départ à l'arrêt après une heure donnée
+        string prochainDepart(in string ligne, in string arret, in string apresHeure)
+            raises (HoraireInconnu);
+
+        // Dernier départ permettant d'arriver avant "arriveeAvant",
+        // sachant que le trajet dure dureeTrajetMin minutes
+        string dernierDepartPour(in string ligne, in string arret,
+                                 in string arriveeAvant, in long dureeTrajetMin)
+            raises (HoraireInconnu);
+
+        // Nombre de départs quotidiens de la ligne
+        long nombreDeparts(in string ligne);
+    };
+};
