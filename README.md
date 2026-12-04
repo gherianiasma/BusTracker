@@ -63,6 +63,7 @@ en cours : **Sockets UDP et TCP, JMS (ActiveMQ), RMI, JNDI et CORBA**.
 | `ecran-arret` | Écran d'affichage d'un arrêt : passages par RMI, estimation locale par JMS si le serveur central est injoignable, bandeau des perturbations. |
 | `chauffeur-app` | Application chauffeur : signalement d'incidents sur `queue.incidents`. |
 | `chat` | Messagerie instantanée TCP (serveur multi-thread + client Swing) avec relais des perturbations JMS. |
+| `bustracker-app` | **Application unique** : démarre tous les serveurs en un clic et réunit toutes les interfaces dans une seule fenêtre. |
 
 ---
 
@@ -92,6 +93,21 @@ application se lance depuis sa classe `main` (voir le tableau ci-dessous).
 ---
 
 ## Lancement
+
+### Application unique (recommandé)
+
+```bat
+scriptspplication.bat
+```
+
+Une seule fenêtre, organisée comme un site web avec un menu latéral :
+
+- **Tableau de bord** : bouton « ▶ Tout démarrer » (broker + positions, noms CORBA, planning, central RMI, chat, puis les bus simulés), voyant d'état de chaque serveur, démarrage/arrêt individuel ;
+- **Espace étudiant**, **Écran d'arrêt**, **Chauffeur**, **Supervision**, **Chat**, **Bus simulés** : les interfaces de chaque composant, intégrées ;
+- **Journaux** : la sortie console de chaque serveur, en direct.
+
+Chaque serveur tourne dans son propre processus Java (comme en déploiement réel) ; fermer la fenêtre les arrête tous.
+`scriptspplication.bat --demarrer` démarre le système dès l'ouverture.
 
 ### Démo complète sur une machine (Windows)
 
