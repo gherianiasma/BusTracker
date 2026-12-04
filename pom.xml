@@ -21,6 +21,7 @@
         <module>ecran-arret</module>
         <module>chat</module>
         <module>admin-dashboard</module>
+        <module>bustracker-app</module>
     </modules>
 
     <properties>
