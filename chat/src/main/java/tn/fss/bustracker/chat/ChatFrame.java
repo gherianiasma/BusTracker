@@ -121,8 +121,13 @@ public class ChatFrame extends JFrame implements ClientChat.Ecouteur {
         String message = (probleme != null ? probleme + "\n" : "") + "Votre pseudo :";
         String p = JOptionPane.showInputDialog(this, message, System.getProperty("user.name"));
         if (p == null) {
-            dispose();
             client.close();
+            if (!isVisible()) {
+                // fenêtre intégrée dans l'application unique : on ne ferme pas toute l'application
+                statut.setText("Non connecté");
+                return;
+            }
+            dispose();
             System.exit(0);
         }
         client.choisirPseudo(p.trim());
