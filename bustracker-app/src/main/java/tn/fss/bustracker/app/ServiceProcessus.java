@@ -71,7 +71,7 @@ public class ServiceProcessus {
         }
         arretDemande = false;
         textePretVu = false;
-        String java = System.getProperty("java.home") + File.separator + "bin" + File.separator + "java";
+        String java = executableJava();
         List<String> cmd = new ArrayList<>();
         cmd.add(java);
         cmd.add("-Dfile.encoding=UTF-8");
@@ -167,6 +167,68 @@ public class ServiceProcessus {
             return Etat.ERREUR;
         }
         return estPret() ? Etat.ACTIF : Etat.DEMARRAGE;
+    }
+
+    private static volatile String executable;
+
+    /**
+     * Java utilisé pour les serveurs. L'ORB GlassFish ne fonctionne plus à partir du JDK 22 :
+     * si l'application tourne sur un JDK trop récent, on cherche un JDK 17 installé
+     * (variable JAVA17_HOME, puis les dossiers d'installation habituels).
+     */
+    static String executableJava() {
+        if (executable == null) {
+            executable = chercherJava();
+        }
+        return executable;
+    }
+
+    /** Java de remplacement utilisé pour les serveurs, ou null si c'est celui de l'application. */
+    static String javaDeRemplacement() {
+        String exe = executableJava();
+        String courant = binJava(new File(System.getProperty("java.home")));
+        return exe.equals(courant) ? null : exe;
+    }
+
+    private static String chercherJava() {
+        File courant = new File(System.getProperty("java.home"));
+        if (Runtime.version().feature() < 22) {
+            return binJava(courant);
+        }
+        List<File> candidats = new ArrayList<>();
+        String env = System.getenv("JAVA17_HOME");
+        if (env != null) {
+            candidats.add(new File(env));
+        }
+        String home = System.getProperty("user.home");
+        for (String racine : new String[] {
+                "C:\\Program Files\\Eclipse Adoptium", "C:\\Program Files\\Java", "C:\\Program Files\\Microsoft",
+                "C:\\Program Files\\Zulu", "C:\\Program Files\\Amazon Corretto", home + File.separator + ".jdks",
+                "/usr/lib/jvm", "/Library/Java/JavaVirtualMachines"}) {
+            File[] dossiers = new File(racine).listFiles(File::isDirectory);
+            if (dossiers == null) {
+                continue;
+            }
+            Arrays.sort(dossiers);
+            for (File d : dossiers) {
+                String n = d.getName().toLowerCase();
+                if (n.matches(".*\\D17([.\\-_+].*)?")) { // jdk-17.0.x, temurin-17, zulu17...
+                    candidats.add(d);
+                    candidats.add(new File(d, "Contents/Home")); // macOS
+                }
+            }
+        }
+        for (File d : candidats) {
+            File exe = new File(binJava(d) + (File.separatorChar == '\\' ? ".exe" : ""));
+            if (exe.isFile()) {
+                return binJava(d);
+            }
+        }
+        return binJava(courant); // pas de JDK 17 trouvé : le planning CORBA échouera (alerte affichée)
+    }
+
+    private static String binJava(File home) {
+        return home.getPath() + File.separator + "bin" + File.separator + "java";
     }
 
     public static boolean portOuvert(int port) {

@@ -50,8 +50,12 @@ public class PageAccueil extends JPanel {
         entete.add(sousTitre);
         int jdk = Runtime.version().feature();
         if (jdk >= 22) {
-            JLabel alerte = new JLabel("⚠ JDK " + jdk + " détecté : le serveur CORBA nécessite un JDK 17 (il plante à partir du JDK 22).");
-            alerte.setForeground(ROUGE);
+            String remplacement = ServiceProcessus.javaDeRemplacement();
+            JLabel alerte = new JLabel(remplacement != null
+                    ? "ℹ Application sur JDK " + jdk + " : les serveurs sont lancés avec " + remplacement + " (CORBA exige un JDK 17)."
+                    : "⚠ JDK " + jdk + " détecté et aucun JDK 17 trouvé : le serveur CORBA plante à partir du JDK 22. "
+                    + "Installez un JDK 17 ou définissez JAVA17_HOME.");
+            alerte.setForeground(remplacement != null ? new Color(0x5F6B7A) : ROUGE);
             entete.add(alerte);
         }
         entete.setBorder(BorderFactory.createEmptyBorder(0, 0, 18, 0));
