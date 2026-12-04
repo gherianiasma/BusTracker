@@ -139,7 +139,7 @@ public class ChauffeurApp extends JFrame {
     }
 
     /** Connexion au broker en arrière-plan (ne bloque pas l'interface). */
-    private void connecter() {
+    public void connecter() {
         statut.setText("Connexion au broker...");
         new SwingWorker<IncidentSender, Void>() {
             @Override

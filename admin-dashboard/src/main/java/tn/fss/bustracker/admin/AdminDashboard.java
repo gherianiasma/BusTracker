@@ -182,7 +182,7 @@ public class AdminDashboard extends JFrame implements AdminJmsClient.Ecouteur {
 
     // ------------------------------------------------------------------ connexions
 
-    private void connecter() {
+    public void connecter() {
         new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() {
