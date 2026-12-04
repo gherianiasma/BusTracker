@@ -66,6 +66,10 @@ public class Systeme {
         try {
             for (ServiceProcessus s : services) {
                 progression.accept("Démarrage : " + s.getNom() + "...");
+                if (!s.estVivant() && s.getPortPret() >= 0 && ServiceProcessus.portOuvert(s.getPortPret())) {
+                    throw new IOException("le port " + s.getPortPret() + " (" + s.getNom() + ") est déjà utilisé. "
+                            + "BusTracker est sans doute déjà lancé dans une autre fenêtre : fermez-la puis réessayez.");
+                }
                 s.demarrer();
                 attendre(s);
             }
